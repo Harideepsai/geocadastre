@@ -1031,13 +1031,13 @@ export const CombinedDemoView: React.FC<CombinedDemoViewProps> = ({
             </div>
 
             {/* Floor Isolation Filter */}
-            <div className="flex items-center gap-2">
-              <Filter className="w-3.5 h-3.5 text-slate-500" />
-              <span className="text-slate-600 font-medium">Floor:</span>
+            <div className="flex items-center gap-2 min-w-0 max-w-full w-full sm:w-auto">
+              <Filter className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="text-slate-600 font-medium shrink-0">Floor:</span>
               <select
                 value={filterFloor}
                 onChange={(e) => setFilterFloor(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
-                className="px-2 py-1 rounded bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] cursor-pointer"
+                className="w-full sm:w-auto max-w-full min-w-0 truncate px-2 py-1 rounded bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] cursor-pointer"
               >
                 <option value="ALL">All Floors (Full Structure)</option>
                 {displayFloors.map((flr) => (

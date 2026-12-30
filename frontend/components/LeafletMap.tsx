@@ -66,13 +66,13 @@ export const LeafletMap: React.FC<LeafletMapProps> = ({
     // Custom Zoom control at bottom right
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Default tile layer (CartoDB Dark Matter / Cadastral GIS style)
+    // Default tile layer (CARTO Voyager proxied via backend so CARTO_API_TOKEN stays server-side)
     const tileUrl =
       mapType === 'satellite'
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
         : mapType === 'osm'
         ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+        : '/api/tiles/carto/voyager/{z}/{x}/{y}{r}.png';
 
     const tileLayer = L.tileLayer(tileUrl, {
       maxZoom: 19,

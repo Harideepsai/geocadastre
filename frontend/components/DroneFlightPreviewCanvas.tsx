@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { PhotogrammetryReconstructionResult } from '../lib/utils/dronePhotogrammetry';
 import { Camera, Navigation, RotateCcw, Crosshair } from 'lucide-react';
+import { createSafeWebGLRenderer, disposeSafeWebGLRenderer, disposeThreeObject } from '../lib/utils/webglUtils';
 
 interface DroneFlightPreviewCanvasProps {
   mission: PhotogrammetryReconstructionResult | null;
@@ -18,8 +19,16 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const requestRenderRef = useRef<() => void>(() => {});
 
   const [isRotating, setIsRotating] = useState(true);
+  const isRotatingRef = useRef(true);
+  useEffect(() => {
+    isRotatingRef.current = isRotating;
+    if (isRotating) {
+      requestRenderRef.current();
+    }
+  }, [isRotating]);
 
   // Mouse interaction state
   const isDraggingRef = useRef(false);
@@ -28,8 +37,9 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const width = containerRef.current.clientWidth || 400;
-    const height = containerRef.current.clientHeight || 200;
+    const container = containerRef.current;
+    const width = container.clientWidth || 400;
+    const height = container.clientHeight || 200;
 
     // 1. Scene & Camera
     const scene = new THREE.Scene();
@@ -39,13 +49,28 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 500);
     cameraRef.current = camera;
 
-    // 2. Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // 2. Safe Renderer
+    const { renderer } = createSafeWebGLRenderer({ antialias: true, alpha: true });
+    if (!renderer) return;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     rendererRef.current = renderer;
 
-    containerRef.current.replaceChildren(renderer.domElement);
+    container.replaceChildren(renderer.domElement);
+
+    const canvas = renderer.domElement;
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+    };
+    const handleContextRestored = () => {
+      scheduleRender();
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
 
     // 3. Cadastral Ground Grid
     const grid = new THREE.GridHelper(60, 30, 0x10b981, 0x1e293b);
@@ -66,32 +91,51 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
     };
     updateCamera();
 
-    // 5. Render Loop
+    // 5. Render Loop (coalesced; continues only while auto-rotating)
+    const scheduleRender = () => {
+      if (animationFrameRef.current !== null) return;
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
     const animate = () => {
-      if (isRotating && !isDraggingRef.current) {
+      animationFrameRef.current = null;
+      if (isRotatingRef.current && !isDraggingRef.current) {
         sphericalRef.current.theta += 0.004;
         updateCamera();
       }
       renderer.render(scene, camera);
-      animationFrameRef.current = requestAnimationFrame(animate);
+      if (isRotatingRef.current) {
+        scheduleRender();
+      }
     };
-    animate();
+    requestRenderRef.current = scheduleRender;
+    scheduleRender();
 
     const handleResize = () => {
       if (!containerRef.current || !rendererRef.current || !cameraRef.current) return;
       const w = containerRef.current.clientWidth;
       const h = containerRef.current.clientHeight;
-      cameraRef.current.aspect = w / h;
-      cameraRef.current.updateProjectionMatrix();
-      rendererRef.current.setSize(w, h);
+      if (w > 0 && h > 0) {
+        cameraRef.current.aspect = w / h;
+        cameraRef.current.updateProjectionMatrix();
+        rendererRef.current.setSize(w, h);
+        scheduleRender();
+      }
     };
 
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      renderer.dispose();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      requestRenderRef.current = () => {};
+      disposeThreeObject(scene);
+      disposeSafeWebGLRenderer(renderer, container);
+      rendererRef.current = null;
     };
   }, []);
 
@@ -102,13 +146,9 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
 
     // Clear previous elements
     while (group.children.length > 0) {
-      const obj = group.children[0] as any;
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach((m: any) => m.dispose());
-        else obj.material.dispose();
-      }
+      const obj = group.children[0];
       group.remove(obj);
+      disposeThreeObject(obj);
     }
 
     const { width, length, estimatedHeight } = mission.calibratedFootprint;
@@ -167,6 +207,7 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
       const flightLine = new THREE.Line(pathGeom, pathMat);
       group.add(flightLine);
     }
+    requestRenderRef.current();
   }, [mission]);
 
   // Mouse handlers
@@ -189,6 +230,7 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
     cameraRef.current.position.y = radius * Math.cos(phi);
     cameraRef.current.position.z = radius * Math.sin(phi) * Math.cos(theta);
     cameraRef.current.lookAt(0, 8, 0);
+    requestRenderRef.current();
   };
 
   const handleMouseUp = () => {
@@ -203,6 +245,7 @@ export const DroneFlightPreviewCanvas: React.FC<DroneFlightPreviewCanvasProps> =
     cameraRef.current.position.y = radius * Math.cos(phi);
     cameraRef.current.position.z = radius * Math.sin(phi) * Math.cos(theta);
     cameraRef.current.lookAt(0, 8, 0);
+    requestRenderRef.current();
   };
 
   return (

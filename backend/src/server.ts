@@ -152,110 +152,6 @@ async function startServer() {
     });
   });
 
-  // Google Maps URL Resolver (Expands shortlinks maps.app.goo.gl and extracts lat/lng)
-  app.post('/api/resolve-maps-url', async (req, res) => {
-    try {
-      let { url } = req.body;
-      if (!url || typeof url !== 'string') {
-        return res.status(400).json({ success: false, error: 'URL is required' });
-      }
-
-      url = url.trim();
-
-      function extractCoords(str: string): { lat: number; lng: number; source: string } | null {
-        try {
-          str = decodeURIComponent(str);
-        } catch {}
-
-        // Pattern 1: !3d<lat>!4d<lng>
-        const dataMatch = str.match(/!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/);
-        if (dataMatch) {
-          const lat = parseFloat(dataMatch[1]), lng = parseFloat(dataMatch[2]);
-          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            return { lat, lng, source: 'Google Maps Place Pin (!3d/!4d)' };
-          }
-        }
-
-        // Pattern 2: @<lat>,<lng>
-        const atMatch = str.match(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/);
-        if (atMatch) {
-          const lat = parseFloat(atMatch[1]), lng = parseFloat(atMatch[2]);
-          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            return { lat, lng, source: 'Google Maps Viewport (@lat,lng)' };
-          }
-        }
-
-        // Pattern 3: ?q=lat,lng or query=lat,lng or ll=lat,lng or loc:lat,lng
-        const qMatch = str.match(/(?:[?&](?:q|query|ll|sll|daddr)=|loc:)(-?\d+\.?\d*)[,\s+]+(-?\d+\.?\d*)/i);
-        if (qMatch) {
-          const lat = parseFloat(qMatch[1]), lng = parseFloat(qMatch[2]);
-          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            return { lat, lng, source: 'Google Maps Query Parameter (?q=)' };
-          }
-        }
-
-        // Pattern 4: /place/.../lat,lng or /dir/.../lat,lng
-        const pathMatch = str.match(/\/(?:place|dir)\/[^/]*?(-?\d+\.\d+)[,\s+]+(-?\d+\.\d+)/);
-        if (pathMatch) {
-          const lat = parseFloat(pathMatch[1]), lng = parseFloat(pathMatch[2]);
-          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            return { lat, lng, source: 'Google Maps Path Coordinates' };
-          }
-        }
-
-        // Pattern 5: Direct numerical string "17.4485, 78.3748"
-        const directMatch = str.match(/^(-?\d+\.?\d*)[,\s;]+(-?\d+\.?\d*)$/);
-        if (directMatch) {
-          const lat = parseFloat(directMatch[1]), lng = parseFloat(directMatch[2]);
-          if (!isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-            return { lat, lng, source: 'Decimal GPS Coordinates' };
-          }
-        }
-
-        return null;
-      }
-
-      // 1. Direct extraction first
-      let extracted = extractCoords(url);
-      if (extracted) {
-        return res.json({ success: true, ...extracted, resolvedUrl: url });
-      }
-
-      // 2. Shortlink redirect resolution
-      let targetUrl = url;
-      if (!/^https?:\/\//i.test(targetUrl)) {
-        targetUrl = `https://${targetUrl}`;
-      }
-
-      let finalUrl = targetUrl;
-      try {
-        const response = await fetch(targetUrl, {
-          method: 'GET',
-          redirect: 'follow',
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-          },
-        });
-        finalUrl = response.url || targetUrl;
-        const html = await response.text();
-        extracted = extractCoords(finalUrl) || extractCoords(html);
-      } catch (fetchErr: any) {
-        console.warn('Google Maps redirect fetch error:', fetchErr.message);
-      }
-
-      if (extracted) {
-        return res.json({ success: true, ...extracted, resolvedUrl: finalUrl });
-      }
-
-      return res.status(422).json({
-        success: false,
-        error: 'Could not extract valid coordinates from Google Maps link. Please verify URL or enter manual coordinates.',
-      });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
   // --- 3D CADASTRE FILE STORAGE BY SURVEY NUMBER ---
   const FILES_DIR = fs.existsSync(path.join(process.cwd(), 'database', '3d_files'))
     ? path.join(process.cwd(), 'database', '3d_files')
@@ -351,9 +247,26 @@ async function startServer() {
         });
       }
 
-      let targetFile = req.params.fileName;
-      if (!targetFile) {
-        const files = fs.readdirSync(surveyDir).filter((f) => f !== 'metadata.json');
+      const resolvedSurveyDir = path.resolve(surveyDir);
+      const rawFileName = req.params.fileName;
+      let targetFile: string | undefined;
+
+      if (rawFileName) {
+        const normalizedRaw = String(rawFileName);
+        if (
+          normalizedRaw.includes('..') ||
+          normalizedRaw.includes('/') ||
+          normalizedRaw.includes('\\')
+        ) {
+          return res.status(400).json({ success: false, error: 'Invalid 3D file name' });
+        }
+        const safeFileName = path.basename(normalizedRaw).replace(/[^a-zA-Z0-9_.-]/g, '_');
+        if (!safeFileName || safeFileName === '.' || safeFileName === '..') {
+          return res.status(400).json({ success: false, error: 'Invalid 3D file name' });
+        }
+        targetFile = safeFileName;
+      } else {
+        const files = fs.readdirSync(resolvedSurveyDir).filter((f) => f !== 'metadata.json');
         targetFile = files.find((f) => f.endsWith('.glb') || f.endsWith('.gltf')) || files[0];
       }
 
@@ -361,7 +274,10 @@ async function startServer() {
         return res.status(404).json({ success: false, error: 'No 3D asset file present in survey directory' });
       }
 
-      const fullPath = path.join(surveyDir, targetFile);
+      const fullPath = path.resolve(resolvedSurveyDir, targetFile);
+      if (!fullPath.startsWith(resolvedSurveyDir + path.sep)) {
+        return res.status(403).json({ success: false, error: 'Access denied' });
+      }
       if (!fs.existsSync(fullPath)) {
         return res.status(404).json({ success: false, error: `File ${targetFile} not found for Survey No. ${rawSurvey}` });
       }
@@ -1161,6 +1077,8 @@ async function startServer() {
       const enrichedList = getEnrichedProperties(dbState);
       const createdEnriched = enrichedList.find((e) => e.property.property_id === newPropertyId);
 
+      persistDatabase();
+
       res.status(201).json({
         success: true,
         message: `Property ${newPropertyId} created with Prototype 3D Property ID ${generatedId}`,
@@ -1276,6 +1194,8 @@ async function startServer() {
       }
 
       const enriched = getEnrichedProperties(dbState).find((e) => e.property.property_id === currentProp.property_id);
+
+      persistDatabase();
 
       res.json({
         success: true,
@@ -1558,6 +1478,7 @@ async function startServer() {
       created_at: new Date().toISOString(),
     };
     dbState.owners.push(newOwner);
+    persistDatabase();
     res.status(201).json({ success: true, data: newOwner });
   });
 
@@ -1607,6 +1528,8 @@ async function startServer() {
       dbState.propertyRecords.push(newRecord);
     }
 
+    persistDatabase();
+
     res.status(201).json({ success: true, message: 'Property Record saved successfully.', data: newRecord });
   });
 
@@ -1616,15 +1539,90 @@ async function startServer() {
     res.json({ success: true, data: report });
   });
 
+  // CARTO Basemap Raster Tile Proxy (keeps CARTO_API_TOKEN server-side)
+  const CARTO_STYLE_PATHS: Record<string, string> = {
+    voyager: 'rastertiles/voyager',
+    positron: 'light_all',
+    dark_matter: 'dark_all',
+  };
+
+  app.get('/api/tiles/carto/:style/:z/:x/:yFile', async (req, res) => {
+    const { style, z, x, yFile } = req.params;
+    const stylePath = CARTO_STYLE_PATHS[style];
+    const yMatch = yFile.match(/^(\d+)(@2x)?\.png$/);
+
+    if (!stylePath || !/^\d+$/.test(z) || !/^\d+$/.test(x) || !yMatch) {
+      return res.status(400).json({ success: false, error: 'Invalid tile parameters' });
+    }
+
+    const token = (process.env.CARTO_API_TOKEN || '').trim();
+    const isPlaceholder =
+      !token || token === 'YOUR_CARTO_API_ACCESS_TOKEN' || /\s/.test(token);
+    if (isPlaceholder) {
+      console.warn(
+        '[CARTO Tiles] CARTO_API_TOKEN is missing, placeholder, or contains whitespace in .env'
+      );
+    }
+
+    const subdomains = ['a', 'b', 'c', 'd'];
+    const sub = subdomains[(Number(x) + Number(yMatch[1])) % subdomains.length];
+    const retina = yMatch[2] || '';
+    const baseTileUrl = `https://${sub}.basemaps.cartocdn.com/${stylePath}/${z}/${x}/${yMatch[1]}${retina}.png`;
+    const tileUrl = isPlaceholder ? baseTileUrl : `${baseTileUrl}?key=${encodeURIComponent(token)}`;
+
+    try {
+      const upstream = await fetch(tileUrl);
+      if (!upstream.ok) {
+        return res.status(upstream.status).send('Failed to load CARTO tile');
+      }
+      const contentType = upstream.headers.get('content-type') || 'image/png';
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', isPlaceholder ? 'no-store' : 'public, max-age=86400');
+      return res.status(200).send(buf);
+    } catch (err: any) {
+      return res.status(502).json({ success: false, error: err?.message || 'CARTO tile proxy error' });
+    }
+  });
+
   // Modular Geocoding Interface (architecture for future approved Maps / Geocoding APIs)
-  app.post('/api/geocode', (req, res) => {
+  app.post('/api/geocode', async (req, res) => {
     const { address } = req.body;
     if (!address) {
       return res.status(400).json({ success: false, error: 'Address is required for geocoding.' });
     }
 
-    // Modular geocoding adapter: when an approved API key is supplied via process.env, it can call the provider.
-    // For local prototype demonstration, provides accurate cadastral coordinates for Indian metro / Hyderabad localities.
+    const token = (process.env.CARTO_API_TOKEN || '').trim();
+    const cartoBaseUrl = (process.env.CARTO_API_BASE_URL || 'https://gcp-us-east1.api.carto.com').replace(/\/$/, '');
+    if (token && token !== 'YOUR_CARTO_API_ACCESS_TOKEN' && !/\s/.test(token)) {
+      try {
+        const ldsUrl = `${cartoBaseUrl}/v3/lds/geocoding/geocode?address=${encodeURIComponent(address)}`;
+        const ldsRes = await fetch(ldsUrl, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (ldsRes.ok) {
+          const ldsData: any = await ldsRes.json();
+          const ldsLat = ldsData?.latitude ?? ldsData?.value?.latitude;
+          const ldsLng = ldsData?.longitude ?? ldsData?.value?.longitude;
+          if (typeof ldsLat === 'number' && typeof ldsLng === 'number') {
+            return res.json({
+              success: true,
+              data: {
+                address,
+                latitude: ldsLat,
+                longitude: ldsLng,
+                geocoding_source: 'CARTO LDS Geocoding API',
+                is_live_api: true,
+              },
+            });
+          }
+        }
+      } catch (err) {
+        console.warn('[CARTO LDS] Geocoding fallback triggered:', err);
+      }
+    }
+
+    // Modular geocoding adapter: fallback cadastral coordinates for Indian metro / Hyderabad localities.
     let lat = 17.4485;
     let lng = 78.3748;
 
@@ -1910,6 +1908,8 @@ Respond ONLY with a valid JSON object matching this schema:
       }
       dbState.undergroundAssets.push(asset);
 
+      persistDatabase();
+
       res.status(201).json({ success: true, message: 'Underground asset registered.', data: asset });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
@@ -1951,6 +1951,14 @@ Respond ONLY with a valid JSON object matching this schema:
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
     }
+  });
+
+  // JSON 404 handler for unmatched API routes (prevents falling through to SPA fallback)
+  app.all(['/api', '/api/*'], (req, res) => {
+    res.status(404).json({
+      success: false,
+      error: `API route not found: ${req.method} ${req.originalUrl}`,
+    });
   });
 
   // --- Vite Middleware & Static Serving ---

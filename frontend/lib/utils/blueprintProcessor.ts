@@ -415,6 +415,14 @@ export async function traceBlueprintContour(
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    let objectUrl: string | null = null;
+
+    const revokeObjectUrl = () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
+    };
 
     img.onload = () => {
       try {
@@ -589,15 +597,19 @@ export async function traceBlueprintContour(
       } catch (err) {
         console.warn('Contour tracing error, using preset fallback:', err);
         resolve(createFallbackContourResult(targetWidth, targetLength));
+      } finally {
+        revokeObjectUrl();
       }
     };
 
     img.onerror = () => {
+      revokeObjectUrl();
       resolve(createFallbackContourResult(targetWidth, targetLength));
     };
 
     if (imageSource instanceof File || imageSource instanceof Blob) {
-      img.src = URL.createObjectURL(imageSource);
+      objectUrl = URL.createObjectURL(imageSource);
+      img.src = objectUrl;
     } else if (typeof imageSource === 'string') {
       img.src = imageSource;
     } else if (imageSource instanceof HTMLImageElement) {

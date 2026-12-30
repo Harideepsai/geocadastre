@@ -29,6 +29,34 @@ import {
 import { INITIAL_DEMO_DB, generatePrototype3DPropertyId, getEnrichedProperties } from '../db/relationalStore';
 import { generate3DULPIN } from './ulpinEngine';
 import { cadastreFileStorage, cleanSurveyNumber } from './cadastreFileStorage';
+import { DEFAULT_UNDERGROUND_ASSETS, runClashDetectionAudit } from './clashDetector';
+
+// Tracks building IDs confirmed present in the backend Express database so client-only
+// fallback buildings (e.g. B002/B003/B004) are audited/updated locally without triggering 404s.
+let knownBackendBuildingIds: Set<string> | null = null;
+
+async function ensureKnownBackendBuildings(): Promise<Set<string>> {
+  if (knownBackendBuildingIds !== null) {
+    return knownBackendBuildingIds;
+  }
+  try {
+    const bRes = await fetch('/api/buildings');
+    if (bRes.ok) {
+      const bJson = await bRes.json();
+      if (bJson.success && Array.isArray(bJson.data)) {
+        knownBackendBuildingIds = new Set<string>();
+        for (const b of bJson.data) {
+          if (b.building_id) knownBackendBuildingIds.add(b.building_id);
+          if (b.id) knownBackendBuildingIds.add(b.id);
+        }
+        return knownBackendBuildingIds;
+      }
+    }
+  } catch {
+    // Ignore; fall back to empty set
+  }
+  return new Set<string>();
+}
 
 /**
  * Great-circle geodesic distance in meters (matching PostGIS ST_Distance(geom::geography))
@@ -909,7 +937,7 @@ export class CadastreService {
 
     // 1. Sync with Server API Database State
     try {
-      await fetch('/api/buildings/ingest', {
+      const ingestRes = await fetch('/api/buildings/ingest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -924,6 +952,10 @@ export class CadastreService {
           location: newLocation,
         }),
       });
+      if (ingestRes.ok && knownBackendBuildingIds) {
+        if (newBuilding.building_id) knownBackendBuildingIds.add(newBuilding.building_id);
+        if (newBuilding.id) knownBackendBuildingIds.add(newBuilding.id);
+      }
     } catch (apiErr) {
       console.warn('Could not sync ingested building to server API:', apiErr);
     }
@@ -1147,8 +1179,11 @@ export class CadastreService {
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          knownBackendBuildingIds = new Set<string>();
           const map = new Map<string, Building>();
           for (const b of json.data) {
+            if (b.building_id) knownBackendBuildingIds.add(b.building_id);
+            if (b.id) knownBackendBuildingIds.add(b.id);
             const key = b.building_id || b.id;
             const cachedBld = cache.buildings.find((cb) => (cb.building_id || cb.id) === key);
             // If local cache has a verified status and timestamp, prioritize it
@@ -1798,35 +1833,43 @@ export class CadastreService {
     } catch (e) {
       console.warn('API error fetching underground assets, using local fallback:', e);
     }
-    // Dynamic import fallback
-    const { DEFAULT_UNDERGROUND_ASSETS } = await import('./clashDetector');
     return DEFAULT_UNDERGROUND_ASSETS;
+  }
+
+  /**
+   * Check whether a building exists in the Express backend database
+   */
+  async isBackendBuilding(buildingId: string): Promise<boolean> {
+    if (!buildingId) return false;
+    const ids = await ensureKnownBackendBuildings();
+    return ids.has(buildingId);
   }
 
   /**
    * Run 3D Volumetric Topology & Clash Detection Audit on a building
    */
   async runClashDetection(buildingId: string): Promise<any> {
-    try {
-      const res = await fetch(`/api/clash-detection/${buildingId}`, { method: 'POST' });
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.data) {
-          return json.data;
+    if (await this.isBackendBuilding(buildingId)) {
+      try {
+        const res = await fetch(`/api/clash-detection/${buildingId}`, { method: 'POST' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            return json.data;
+          }
         }
+      } catch (e) {
+        console.warn('API error running clash detection, computing client-side:', e);
       }
-    } catch (e) {
-      console.warn('API error running clash detection, computing client-side:', e);
     }
 
-    // Client-side fallback computation
+    // Client-side computation for fallback/local-only buildings (or offline fallback)
     const cache = getLocalBuildingsCache();
     const building = cache.buildings.find((b) => b.building_id === buildingId || b.id === buildingId);
     if (!building) {
       throw new Error(`Building ${buildingId} not found.`);
     }
 
-    const { runClashDetectionAudit, DEFAULT_UNDERGROUND_ASSETS } = await import('./clashDetector');
     return runClashDetectionAudit(building, DEFAULT_UNDERGROUND_ASSETS);
   }
 

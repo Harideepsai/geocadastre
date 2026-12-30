@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, lazy, Suspense } from 'react';
 import {
   Building,
   DatabaseState,
@@ -16,23 +16,51 @@ import { api } from '../lib/services/api';
 import { NavigationTab } from '../components/Navbar';
 import { InstitutionalHeader } from '../components/InstitutionalHeader';
 import { SidebarNav } from '../components/SidebarNav';
-import { CombinedDemoView } from '../components/CombinedDemoView';
-import { DashboardView } from '../components/DashboardView';
-import { PropertyRecordsView } from '../components/PropertyRecordsView';
-import { BuildingDetailsView } from '../components/BuildingDetailsView';
-import { PropertyDetailsView } from '../components/PropertyDetailsView';
-import { MapPageView } from '../components/MapPageView';
-import { ValidationModal } from '../components/ValidationModal';
-import { GeoCadastreApp } from '../components/GeoCadastreApp';
-import { PlannerQueueView } from '../components/PlannerQueueView';
-import { SROQueueView } from '../components/SROQueueView';
-import { SurveyorSubmissionsView } from '../components/SurveyorSubmissionsView';
-import { TacticalBuildingOverlay } from '../components/TacticalBuildingOverlay';
-import { ModelIngestionModal } from '../components/ModelIngestionModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { SecurityGateOverlay } from '../components/SecurityGateOverlay';
 import { useAuth } from '../lib/services/authService';
 import { Box, Loader2, Sparkles, X, ChevronRight, Home, PanelLeft, PanelLeftClose } from 'lucide-react';
+
+// Lazy-loaded views and modals for route/tab code-splitting
+const CombinedDemoView = lazy(() =>
+  import('../components/CombinedDemoView').then((m) => ({ default: m.CombinedDemoView }))
+);
+const DashboardView = lazy(() =>
+  import('../components/DashboardView').then((m) => ({ default: m.DashboardView }))
+);
+const PropertyRecordsView = lazy(() =>
+  import('../components/PropertyRecordsView').then((m) => ({ default: m.PropertyRecordsView }))
+);
+const BuildingDetailsView = lazy(() =>
+  import('../components/BuildingDetailsView').then((m) => ({ default: m.BuildingDetailsView }))
+);
+const PropertyDetailsView = lazy(() =>
+  import('../components/PropertyDetailsView').then((m) => ({ default: m.PropertyDetailsView }))
+);
+const MapPageView = lazy(() =>
+  import('../components/MapPageView').then((m) => ({ default: m.MapPageView }))
+);
+const ValidationModal = lazy(() =>
+  import('../components/ValidationModal').then((m) => ({ default: m.ValidationModal }))
+);
+const GeoCadastreApp = lazy(() =>
+  import('../components/GeoCadastreApp').then((m) => ({ default: m.GeoCadastreApp }))
+);
+const PlannerQueueView = lazy(() =>
+  import('../components/PlannerQueueView').then((m) => ({ default: m.PlannerQueueView }))
+);
+const SROQueueView = lazy(() =>
+  import('../components/SROQueueView').then((m) => ({ default: m.SROQueueView }))
+);
+const SurveyorSubmissionsView = lazy(() =>
+  import('../components/SurveyorSubmissionsView').then((m) => ({ default: m.SurveyorSubmissionsView }))
+);
+const TacticalBuildingOverlay = lazy(() =>
+  import('../components/TacticalBuildingOverlay').then((m) => ({ default: m.TacticalBuildingOverlay }))
+);
+const ModelIngestionModal = lazy(() =>
+  import('../components/ModelIngestionModal').then((m) => ({ default: m.ModelIngestionModal }))
+);
 
 export default function App() {
   const { currentRole, activePersona } = useAuth();
@@ -40,7 +68,8 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [dbState, setDbState] = useState<DatabaseState | null>(null);
   const [enrichedProperties, setEnrichedProperties] = useState<EnrichedProperty[]>([]);
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>('PROP001');
+  const [selectedPropertyId, setSelectedPropertyId] = useState<string>('PROP-B01');
+  const [mapTargetBuilding, setMapTargetBuilding] = useState<Building | null>(null);
   const [validationReport, setValidationReport] = useState<ValidationReport | null>(null);
   const [isValidationModalOpen, setIsValidationModalOpen] = useState<boolean>(false);
   const [isIngestionModalOpen, setIsIngestionModalOpen] = useState<boolean>(false);
@@ -148,10 +177,15 @@ export default function App() {
   const handleResetDatabase = async () => {
     if (window.confirm('Reset database to SIH26011 initial demo state (Building B001, Flat 203, Floor 2)?')) {
       await api.resetDatabase();
-      setSelectedPropertyId('PROP001');
+      setSelectedPropertyId('PROP-B01');
       await loadCadastreData();
     }
   };
+
+  const handleSelectBuildingForMap = useCallback((building: Building) => {
+    setMapTargetBuilding(building);
+    setCurrentTab('geo-cadastre-explorer');
+  }, []);
 
   const selectedProperty =
     enrichedProperties.find((p) => p.property.property_id === selectedPropertyId) ||
@@ -322,11 +356,20 @@ export default function App() {
           {/* Active View Container */}
           <main className="flex-1 w-full p-4 sm:p-6 md:p-8">
             <ErrorBoundary>
+              <Suspense
+                fallback={
+                  <div className="min-h-[320px] flex items-center justify-center gap-2 text-xs font-mono text-slate-500">
+                    <Loader2 className="w-4 h-4 text-[#1e3a8a] animate-spin" />
+                    <span>Loading cadastre module...</span>
+                  </div>
+                }
+              >
               {currentTab === 'surveyor-submissions' && (
                 <SurveyorSubmissionsView
                   key={`surveyor-view-${cadastreRefreshKey}`}
                   refreshTrigger={cadastreRefreshKey}
                   onOpenModelIngestion={() => setIsIngestionModalOpen(true)}
+                  onSelectBuildingForMap={handleSelectBuildingForMap}
                 />
               )}
 
@@ -334,7 +377,7 @@ export default function App() {
                 <PlannerQueueView
                   key={`planner-view-${cadastreRefreshKey}`}
                   refreshTrigger={cadastreRefreshKey}
-                  onSelectBuildingForMap={() => setCurrentTab('geo-cadastre-explorer')}
+                  onSelectBuildingForMap={handleSelectBuildingForMap}
                 />
               )}
 
@@ -342,13 +385,17 @@ export default function App() {
                 <SROQueueView
                   key={`sro-view-${cadastreRefreshKey}`}
                   refreshTrigger={cadastreRefreshKey}
-                  onSelectBuildingForMap={() => setCurrentTab('geo-cadastre-explorer')}
+                  onSelectBuildingForMap={handleSelectBuildingForMap}
                 />
               )}
 
-              {currentTab === 'tactical-responder' && <TacticalBuildingOverlay />}
+              {currentTab === 'tactical-responder' && (
+                <TacticalBuildingOverlay onSelectBuildingForMap={handleSelectBuildingForMap} />
+              )}
 
-              {currentTab === 'geo-cadastre-explorer' && <GeoCadastreApp />}
+              {currentTab === 'geo-cadastre-explorer' && (
+                <GeoCadastreApp initialBuilding={mapTargetBuilding} />
+              )}
 
               {currentTab === 'combined-demo' && (
                 <div className="max-w-7xl mx-auto">
@@ -427,6 +474,7 @@ export default function App() {
                   />
                 </div>
               )}
+              </Suspense>
             </ErrorBoundary>
           </main>
         </div>
@@ -452,27 +500,31 @@ export default function App() {
 
       {/* Relational Validation Audit Modal */}
       {isValidationModalOpen && validationReport && (
-        <ValidationModal
-          isOpen={isValidationModalOpen}
-          onClose={() => setIsValidationModalOpen(false)}
-          report={validationReport}
-        />
+        <Suspense fallback={null}>
+          <ValidationModal
+            isOpen={isValidationModalOpen}
+            onClose={() => setIsValidationModalOpen(false)}
+            report={validationReport}
+          />
+        </Suspense>
       )}
 
       {/* Surveyor 3D Model / Coordinate Ingestion Modal */}
       {isIngestionModalOpen && (
         <ErrorBoundary fallbackTitle="Surveyor 3D Ingestion Modal">
-          <ModelIngestionModal
-            isOpen={isIngestionModalOpen}
-            onClose={() => setIsIngestionModalOpen(false)}
-            coordinates={{ lat: 17.443372, lng: 78.541003 }}
-            onSuccess={async () => {
-              setIsIngestionModalOpen(false);
-              await loadCadastreData();
-              setCadastreRefreshKey((k) => k + 1);
-              setCurrentTab('surveyor-submissions');
-            }}
-          />
+          <Suspense fallback={null}>
+            <ModelIngestionModal
+              isOpen={isIngestionModalOpen}
+              onClose={() => setIsIngestionModalOpen(false)}
+              coordinates={{ lat: 17.443372, lng: 78.541003 }}
+              onSuccess={async () => {
+                setIsIngestionModalOpen(false);
+                await loadCadastreData();
+                setCadastreRefreshKey((k) => k + 1);
+                setCurrentTab('surveyor-submissions');
+              }}
+            />
+          </Suspense>
         </ErrorBoundary>
       )}
     </div>

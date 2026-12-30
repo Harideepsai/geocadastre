@@ -10,7 +10,7 @@ import {
   UndergroundClashReport,
 } from '../lib/types';
 import { DEFAULT_UNDERGROUND_ASSETS } from '../lib/services/clashDetector';
-import { createSafeWebGLRenderer, disposeSafeWebGLRenderer } from '../lib/utils/webglUtils';
+import { createSafeWebGLRenderer, disposeSafeWebGLRenderer, disposeThreeObject } from '../lib/utils/webglUtils';
 import { createThreeShapeFromPolygon, getTriRadialYPolygon } from '../lib/utils/blueprintProcessor';
 import {
   RotateCcw,
@@ -89,6 +89,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
   const unitMeshesRef = useRef<THREE.Mesh[]>([]);
   const raycasterRef = useRef<THREE.Raycaster>(new THREE.Raycaster());
   const mouseRef = useRef<THREE.Vector2>(new THREE.Vector2());
+  const requestRenderRef = useRef<() => void>(() => {});
 
   const [hoveredUnit, setHoveredUnit] = useState<{
     propertyId: string;
@@ -160,7 +161,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = !isFallbackMode;
     if (!isFallbackMode) {
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
     }
     rendererRef.current = renderer;
 
@@ -226,11 +227,24 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       phi: Math.PI / 3.2,
     };
 
+    let rafId: number | null = null;
+    const scheduleRender = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (rendererRef.current && sceneRef.current && cameraRef.current) {
+          rendererRef.current.render(sceneRef.current, cameraRef.current);
+        }
+      });
+    };
+    requestRenderRef.current = scheduleRender;
+
     const updateCameraFromSpherical = () => {
       camera.position.x = targetLookAt.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
       camera.position.y = targetLookAt.y + spherical.radius * Math.cos(spherical.phi);
       camera.position.z = targetLookAt.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
       camera.lookAt(targetLookAt);
+      scheduleRender();
     };
     updateCameraFromSpherical();
 
@@ -323,23 +337,18 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
           cameraRef.current.aspect = w / h;
           cameraRef.current.updateProjectionMatrix();
           rendererRef.current.setSize(w, h);
+          scheduleRender();
         }
       }
     });
     resizeObserver.observe(container);
 
-    // Animation Loop
-    let animId: number;
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      if (rendererRef.current && sceneRef.current && cameraRef.current) {
-        rendererRef.current.render(sceneRef.current, cameraRef.current);
-      }
-    };
-    animate();
+    // Initial on-demand frame
+    scheduleRender();
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      requestRenderRef.current = () => {};
       resizeObserver.disconnect();
       container.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
@@ -348,6 +357,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       container.removeEventListener('click', onClick);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      disposeThreeObject(scene);
       disposeSafeWebGLRenderer(renderer, container);
       rendererRef.current = null;
     };
@@ -370,14 +380,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     });
     toRemove.forEach((obj) => {
       scene.remove(obj);
-      if ((obj as any).geometry) (obj as any).geometry.dispose();
-      if ((obj as any).material) {
-        if (Array.isArray((obj as any).material)) {
-          (obj as any).material.forEach((m: any) => m.dispose());
-        } else {
-          (obj as any).material.dispose();
-        }
-      }
+      disposeThreeObject(obj);
     });
 
     const dynamicGroup = new THREE.Group();
@@ -520,6 +523,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
             }
           });
           dynamicGroup.add(modelScene);
+          requestRenderRef.current();
         },
         undefined,
         (error) => {
@@ -1155,6 +1159,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
     dynamicGroup.add(arrowHelper);
 
     scene.add(dynamicGroup);
+    requestRenderRef.current();
   }, [
     activePropId,
     activeGeom.bottom_height,
@@ -1204,6 +1209,7 @@ export const ThreeCanvas: React.FC<ThreeCanvasProps> = ({
       camera.position.set(36, 6.0, 0);
       camera.lookAt(0, 6.0, 0);
     }
+    requestRenderRef.current();
   };
 
   const handleResetCamera = () => {

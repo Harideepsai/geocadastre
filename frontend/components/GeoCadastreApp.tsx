@@ -7,6 +7,7 @@ import {
   SpatialLookupResult,
 } from '../lib/types';
 import { cadastreService } from '../lib/services/cadastreService';
+import { api } from '../lib/services/api';
 import { LocationSearchHeader } from './LocationSearchHeader';
 import { ModelIngestionModal } from './ModelIngestionModal';
 import { ThreeCanvas } from './ThreeCanvas';
@@ -29,7 +30,11 @@ import {
 } from 'lucide-react';
 import { isSupabaseConfigured, SUPABASE_URL } from '../lib/supabaseClient';
 
-export const GeoCadastreApp: React.FC = () => {
+interface GeoCadastreAppProps {
+  initialBuilding?: Building | null;
+}
+
+export const GeoCadastreApp: React.FC<GeoCadastreAppProps> = ({ initialBuilding = null }) => {
   // 1. Initial State: BLANK SLATE (no pre-loaded building by default)
   const [hasSearched, setHasSearched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -161,6 +166,168 @@ export const GeoCadastreApp: React.FC = () => {
 
   const isEmptyParcel = hasSearched && (!spatialLookupResult?.found || !activeBuilding);
 
+  // Load building directly when handed off from another view (SRO, Planner, Surveyor, Tactical)
+  useEffect(() => {
+    if (!initialBuilding) return;
+    let cancelled = false;
+    const loadHandedOffBuilding = async () => {
+      setIsSearching(true);
+      setHasSearched(true);
+      setSearchFeedback(null);
+      try {
+        const bId = initialBuilding.building_id || initialBuilding.id;
+        const data = await cadastreService.getEnrichedBuildingData(bId);
+        if (cancelled) return;
+        const bld = data.enrichedProperty?.building || initialBuilding;
+        const coords = {
+          lat: bld.latitude ?? 17.4485,
+          lng: bld.longitude ?? 78.3748,
+        };
+        setActiveCoordinates(coords);
+        setActiveBuilding(bld);
+        setAllProperties(data.allProperties || []);
+        setAllFloors(data.allFloors || []);
+        if (data.allProperties && data.allProperties.length > 0) {
+          setSelectedPropertyId(data.allProperties[0].property.property_id);
+        } else {
+          setSelectedPropertyId('');
+        }
+        setSpatialLookupResult({
+          found: true,
+          searchCoordinates: coords,
+          searchRadiusMeters: searchRadius,
+          building: bld,
+          allProperties: data.allProperties || [],
+          properties: data.allProperties || [],
+          allFloors: data.allFloors || [],
+          floors: data.allFloors || [],
+          enrichedProperty: data.allProperties?.[0] || null,
+          distanceMeters: 0,
+        });
+        setSearchFeedback({
+          type: 'success',
+          message: `Loaded handed-off 3D Cadastral Building: ${bld.building_id || bld.id} (Survey No: ${
+            bld.survey_number || 'Registered'
+          }).`,
+        });
+      } catch (err: any) {
+        if (!cancelled) {
+          setSearchFeedback({
+            type: 'error',
+            message: `Failed to load handed-off building: ${err?.message || 'Unknown error'}`,
+          });
+        }
+      } finally {
+        if (!cancelled) setIsSearching(false);
+      }
+    };
+    loadHandedOffBuilding();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialBuilding, searchRadius]);
+
+  const handleUpdateProperty = useCallback(
+    async (updatedFields: any) => {
+      if (!selectedProperty) return;
+      const bldId =
+        selectedProperty.building?.building_id ||
+        selectedProperty.building?.id ||
+        selectedProperty.property.building_id ||
+        '';
+      const isServerBld = await cadastreService.isBackendBuilding(bldId);
+
+      let updated: EnrichedProperty;
+      if (isServerBld) {
+        updated = await api.updateProperty(selectedProperty.property.property_id, updatedFields);
+      } else {
+        const nextFlat = updatedFields.flat_number ?? selectedProperty.property.flat_number;
+        const nextType = updatedFields.property_type ?? selectedProperty.property.property_type;
+        const nextArea =
+          updatedFields.area !== undefined ? Number(updatedFields.area) : selectedProperty.property.area;
+        const nextBottom =
+          updatedFields.bottom_height !== undefined
+            ? Number(updatedFields.bottom_height)
+            : selectedProperty.verticalGeometry.bottom_height;
+        const nextTop =
+          updatedFields.top_height !== undefined
+            ? Number(updatedFields.top_height)
+            : selectedProperty.verticalGeometry.top_height;
+        const nextWidth =
+          updatedFields.width !== undefined
+            ? Number(updatedFields.width)
+            : selectedProperty.verticalGeometry.width;
+        const nextLength =
+          updatedFields.length !== undefined
+            ? Number(updatedFields.length)
+            : selectedProperty.verticalGeometry.length;
+        const nextOwner =
+          updatedFields.owner_name ??
+          selectedProperty.owners[0]?.owner.owner_name ??
+          'Assigned Titleholder';
+        const nextDocRef =
+          updatedFields.property_record_ref ?? selectedProperty.property.property_record_ref;
+        const nextSourceRef =
+          updatedFields.source_reference ??
+          selectedProperty.propertyRecord?.source_reference ??
+          'Demo Data';
+
+        await cadastreService.updateFlatDetails({
+          propertyId: selectedProperty.property.property_id,
+          flatNumber: nextFlat,
+          propertyType: nextType,
+          area: nextArea,
+          bottomHeight: nextBottom,
+          topHeight: nextTop,
+          ownerName: nextOwner,
+          propertyRecordRef: nextDocRef,
+        });
+
+        updated = {
+          ...selectedProperty,
+          property: {
+            ...selectedProperty.property,
+            flat_number: nextFlat,
+            property_type: nextType,
+            area: nextArea,
+            property_record_ref: nextDocRef,
+          },
+          verticalGeometry: {
+            ...selectedProperty.verticalGeometry,
+            bottom_height: nextBottom,
+            top_height: nextTop,
+            width: nextWidth,
+            length: nextLength,
+            height: Math.max(0.1, Number((nextTop - nextBottom).toFixed(2))),
+          },
+          owners: selectedProperty.owners.map((entry, idx) =>
+            idx === 0
+              ? { ...entry, owner: { ...entry.owner, owner_name: nextOwner } }
+              : entry
+          ),
+          propertyRecord: selectedProperty.propertyRecord
+            ? {
+                ...selectedProperty.propertyRecord,
+                property_type: nextType,
+                area: nextArea,
+                document_reference: nextDocRef || selectedProperty.propertyRecord.document_reference,
+                source_reference: nextSourceRef,
+              }
+            : selectedProperty.propertyRecord,
+        };
+      }
+
+      setAllProperties((prev) =>
+        prev.map((p) => (p.property.property_id === updated.property.property_id ? updated : p))
+      );
+      setSearchFeedback({
+        type: 'success',
+        message: `Updated ${updated.property.flat_number} (${updated.prototype3DId?.generated_identifier || updated.property.property_id}) in 3D Cadastre registry.`,
+      });
+    },
+    [selectedProperty]
+  );
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
       {/* 1. Global Coordinates Search Header */}
@@ -233,10 +400,10 @@ export const GeoCadastreApp: React.FC = () => {
               </button>
               <button
                 id="btn-demo-unmapped-parcel"
-                onClick={() => handleCoordinateSearch({ lat: 17.4435, lng: 78.5410 }, searchRadius)}
+                onClick={() => handleCoordinateSearch({ lat: 17.4450, lng: 78.5450 }, searchRadius)}
                 className="px-4 py-2 bg-white hover:bg-slate-100 text-amber-800 border border-amber-300 font-bold text-xs rounded-xl shadow-xs flex items-center gap-2 cursor-pointer transition-all"
               >
-                <span>📍 Inspect Unmapped Parcel (17.4435, 78.5410)</span>
+                <span>📍 Inspect Unmapped Parcel (17.4450, 78.5450)</span>
               </button>
             </div>
           </div>
@@ -324,7 +491,7 @@ export const GeoCadastreApp: React.FC = () => {
             {selectedProperty ? (
               <PropertyInfoPanel
                 enrichedProperty={selectedProperty}
-                onUpdateProperty={async () => {}}
+                onUpdateProperty={handleUpdateProperty}
               />
             ) : (
               <div className="h-full bg-white border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-center space-y-3 shadow-xs">
@@ -397,6 +564,19 @@ export const GeoCadastreApp: React.FC = () => {
               isEmptyParcel={isEmptyParcel}
               searchedCoords={activeCoordinates}
               searchRadius={searchRadius}
+              onCoordinatesChange={(newLat, newLng) =>
+                handleCoordinateSearch({ lat: newLat, lng: newLng }, searchRadius)
+              }
+              onBuildingClick={(bldId) => {
+                if (activeBuilding && (activeBuilding.building_id === bldId || activeBuilding.id === bldId)) {
+                  setSearchFeedback({
+                    type: 'info',
+                    message: `Selected building ${bldId} on synchronized 2D GIS map.`,
+                  });
+                } else if (activeCoordinates) {
+                  handleCoordinateSearch(activeCoordinates, searchRadius);
+                }
+              }}
               onOpenIngestionModal={() => setIsIngestionModalOpen(true)}
             />
           </div>

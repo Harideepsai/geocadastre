@@ -22,5 +22,26 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const normalized = id.replace(/\\/g, '/');
+            if (!normalized.includes('/node_modules/')) return;
+            if (normalized.includes('/node_modules/three/')) return 'three';
+            if (normalized.includes('/node_modules/leaflet/')) return 'leaflet';
+            if (normalized.includes('/node_modules/@supabase/')) return 'supabase';
+            if (normalized.includes('/node_modules/papaparse/')) return 'papaparse';
+            if (
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/scheduler/')
+            ) {
+              return 'react-vendor';
+            }
+          },
+        },
+      },
+    },
   };
 });

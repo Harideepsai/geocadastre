@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import {
@@ -115,6 +115,14 @@ export const ModelIngestionModal: React.FC<ModelIngestionModalProps> = ({
   const [blueprintPreviewUrl, setBlueprintPreviewUrl] = useState<string | null>(null);
   const [blueprintBase64, setBlueprintBase64] = useState<string | null>(null);
   const [isTracingContour, setIsTracingContour] = useState<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      if (blueprintPreviewUrl && blueprintPreviewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(blueprintPreviewUrl);
+      }
+    };
+  }, [blueprintPreviewUrl]);
 
   // Complex Footprint Polygon & Archetype State (SIH26011 2D to 3D Extrusion)
   const [footprintPolygon, setFootprintPolygon] = useState<Point2D[]>(() => getTriRadialYPolygon(24.0, 22.0).polygon);

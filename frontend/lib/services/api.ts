@@ -253,7 +253,7 @@ class CadastreApiService {
       const rec: PropertyRecord = {
         id: `rec-${Date.now()}`,
         record_id: `REC${String(this.localFallbackDb.propertyRecords.length + 1).padStart(3, '0')}`,
-        property_id: record.property_id || 'PROP001',
+        property_id: record.property_id || 'PROP-B01',
         source_reference: record.source_reference || 'IGRS / Authorized Property Record',
         survey_number: record.survey_number || 'SY-402/1A',
         document_reference: record.document_reference || 'DOC-SAMPLE',

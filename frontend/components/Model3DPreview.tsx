@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { IngestionMethod } from '../lib/types';
-import { createSafeWebGLRenderer, disposeSafeWebGLRenderer } from '../lib/utils/webglUtils';
+import { createSafeWebGLRenderer, disposeSafeWebGLRenderer, disposeThreeObject } from '../lib/utils/webglUtils';
 import { Point2D, ShapeArchetype, createThreeShapeFromPolygon } from '../lib/utils/blueprintProcessor';
 import {
   Box,
@@ -52,6 +52,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const dynamicGroupRef = useRef<THREE.Group | null>(null);
+  const requestRenderRef = useRef<() => void>(() => {});
 
   const [shadingMode, setShadingMode] = useState<'solid' | 'xray' | 'wireframe'>('solid');
   const [cameraView, setCameraView] = useState<'iso' | 'front' | 'top'>('iso');
@@ -94,7 +95,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = !isFallbackMode;
     if (!isFallbackMode) {
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
     }
     rendererRef.current = renderer;
 
@@ -152,11 +153,24 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
       phi: Math.PI / 3.2,
     };
 
+    let rafId: number | null = null;
+    const scheduleRender = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        if (rendererRef.current && sceneRef.current && cameraRef.current) {
+          rendererRef.current.render(sceneRef.current, cameraRef.current);
+        }
+      });
+    };
+    requestRenderRef.current = scheduleRender;
+
     const updateCamera = () => {
       camera.position.x = targetLookAt.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
       camera.position.y = targetLookAt.y + spherical.radius * Math.cos(spherical.phi);
       camera.position.z = targetLookAt.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
       camera.lookAt(targetLookAt);
+      scheduleRender();
     };
     updateCamera();
 
@@ -198,13 +212,8 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
     window.addEventListener('mouseup', onMouseUp);
     container.addEventListener('wheel', onWheel, { passive: false });
 
-    // Render loop
-    let animId: number;
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      renderer.render(scene, camera);
-    };
-    animate();
+    // Initial on-demand frame
+    scheduleRender();
 
     // Resize Observer
     const resizeObserver = new ResizeObserver(() => {
@@ -215,12 +224,14 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
         camera.aspect = newWidth / newHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(newWidth, newHeight);
+        scheduleRender();
       }
     });
     resizeObserver.observe(container);
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      requestRenderRef.current = () => {};
       resizeObserver.disconnect();
       container.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
@@ -228,6 +239,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
       container.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      disposeThreeObject(scene);
       disposeSafeWebGLRenderer(renderer, container);
       rendererRef.current = null;
     };
@@ -238,18 +250,11 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
     if (!dynamicGroupRef.current || !sceneRef.current) return;
     const group = dynamicGroupRef.current;
 
-    // Clear previous building meshes
+    // Clear previous building meshes and nested GLTF/texture resources
     while (group.children.length > 0) {
       const child = group.children[0];
       group.remove(child);
-      if ((child as any).geometry) (child as any).geometry.dispose();
-      if ((child as any).material) {
-        if (Array.isArray((child as any).material)) {
-          (child as any).material.forEach((m: any) => m.dispose());
-        } else {
-          (child as any).material.dispose();
-        }
-      }
+      disposeThreeObject(child);
     }
 
     setModelLoadError(null);
@@ -301,6 +306,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
           });
 
           group.add(rootObj);
+          requestRenderRef.current();
         },
         undefined,
         (err) => {
@@ -308,6 +314,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
           URL.revokeObjectURL(fileUrl);
           setModelLoadError('Failed to parse 3D GLB file. Falling back to parametric bounding envelope.');
           renderParametricEnvelope(group);
+          requestRenderRef.current();
         }
       );
       return;
@@ -315,6 +322,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
 
     // Default or Parametric / Blueprint Flow
     renderParametricEnvelope(group);
+    requestRenderRef.current();
   }, [
     method,
     totalFloors,
@@ -373,6 +381,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
           bpMesh.rotation.x = -Math.PI / 2;
           bpMesh.position.y = 0.36;
           group.add(bpMesh);
+          requestRenderRef.current();
         });
       }
 
@@ -473,6 +482,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
         bpMesh.rotation.x = -Math.PI / 2;
         bpMesh.position.y = 0.41;
         group.add(bpMesh);
+        requestRenderRef.current();
       });
     }
 
@@ -572,6 +582,7 @@ export const Model3DPreview: React.FC<Model3DPreviewProps> = ({
       camera.position.set(0.01, dist * 1.3, 0.01);
     }
     camera.lookAt(0, targetY, 0);
+    requestRenderRef.current();
   };
 
   return (

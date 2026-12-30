@@ -241,7 +241,7 @@ export const LocationSearchHeader: React.FC<LocationSearchHeaderProps> = ({
               type="text"
               value={searchInput}
               onChange={handleInputChange}
-              placeholder="Enter GPS Coordinates (e.g., 17.4435, 78.5410) or Google Maps URL"
+              placeholder="Enter GPS Coordinates (e.g., 17.4450, 78.5450) or Google Maps URL"
               className="w-full pl-10 pr-24 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 text-xs sm:text-sm font-mono focus:outline-none focus:border-cyan-500 focus:bg-white focus:ring-1 focus:ring-cyan-500 transition-all shadow-inner"
             />
             {parsedInfo && (
@@ -315,11 +315,11 @@ export const LocationSearchHeader: React.FC<LocationSearchHeaderProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => handleQuickSelect(17.4435, 78.5410, 'Unmapped Parcel Ingestion Target')}
+            onClick={() => handleQuickSelect(17.4450, 78.5450, 'Unmapped Parcel Ingestion Target')}
             className="px-2 py-0.5 rounded bg-slate-100 hover:bg-amber-50 hover:text-amber-800 border border-slate-200 hover:border-amber-300 text-slate-700 transition-all cursor-pointer flex items-center gap-1"
           >
             <span>📍 Unmapped Site:</span>
-            <span className="text-amber-700 font-bold">17.4435, 78.5410</span>
+            <span className="text-amber-700 font-bold">17.4450, 78.5450</span>
           </button>
           <button
             type="button"

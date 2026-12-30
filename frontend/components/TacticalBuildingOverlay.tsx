@@ -395,11 +395,21 @@ export const TacticalBuildingOverlay: React.FC<TacticalBuildingOverlayProps> = (
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-3 py-1 rounded-xl bg-cyan-50 border border-cyan-200 text-xs font-mono text-cyan-800 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-cyan-600" />
                       Zero-Trust Privacy Active
                     </span>
+                    {onSelectBuildingForMap && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectBuildingForMap(selectedBldData.building)}
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-[#1e3a8a]" />
+                        <span>Map View</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 

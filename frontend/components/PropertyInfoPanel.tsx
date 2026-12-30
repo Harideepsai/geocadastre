@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { EnrichedProperty } from '../lib/types';
 import {
   Building2,
@@ -57,6 +57,29 @@ export const PropertyInfoPanel: React.FC<PropertyInfoPanelProps> = ({
   const [sourceType, setSourceType] = useState<string>(
     enrichedProperty?.propertyRecord?.source_reference || 'Demo Data'
   );
+  const prevPropertyIdRef = useRef<string | undefined>(enrichedProperty?.property.property_id);
+
+  // Sync form edit states whenever the selected property changes or refreshes
+  useEffect(() => {
+    if (!enrichedProperty) return;
+    const nextId = enrichedProperty.property.property_id;
+    setFlatNumber(enrichedProperty.property.flat_number || 'Flat 203');
+    setOwnerName(enrichedProperty.owners[0]?.owner.owner_name || 'Demo Owner');
+    setPropertyType(enrichedProperty.property.property_type || 'Residential Apartment (3BHK)');
+    setArea(enrichedProperty.property.area || 120);
+    setBottomHeight(enrichedProperty.verticalGeometry.bottom_height ?? 3.0);
+    setTopHeight(enrichedProperty.verticalGeometry.top_height ?? 6.0);
+    setWidth(enrichedProperty.verticalGeometry.width || 10.0);
+    setLength(enrichedProperty.verticalGeometry.length || 12.0);
+    setDocRef(enrichedProperty.property.property_record_ref || 'DOC-2024-TEL-08912');
+    setSourceType(enrichedProperty.propertyRecord?.source_reference || 'Demo Data');
+
+    if (prevPropertyIdRef.current !== nextId) {
+      prevPropertyIdRef.current = nextId;
+      setIsEditing(false);
+      setSaveSuccess(false);
+    }
+  }, [enrichedProperty]);
 
   if (!enrichedProperty) {
     return (
@@ -108,7 +131,7 @@ export const PropertyInfoPanel: React.FC<PropertyInfoPanelProps> = ({
     }
   };
 
-  const calculatedHeight = Math.max(0, (topHeight || 6) - (bottomHeight || 3));
+  const calculatedHeight = Math.max(0, (topHeight ?? 6) - (bottomHeight ?? 3));
 
   return (
     <div className="rounded-xl bg-white border border-slate-200 shadow-xs flex flex-col overflow-hidden">
@@ -247,7 +270,7 @@ export const PropertyInfoPanel: React.FC<PropertyInfoPanelProps> = ({
                 <input
                   type="number"
                   step="0.1"
-                  min="0"
+                  min="-100"
                   value={bottomHeight}
                   onChange={(e) => setBottomHeight(Number(e.target.value))}
                   className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-cyan-500"
@@ -259,7 +282,7 @@ export const PropertyInfoPanel: React.FC<PropertyInfoPanelProps> = ({
                 <input
                   type="number"
                   step="0.1"
-                  min="0.1"
+                  min="-100"
                   value={topHeight}
                   onChange={(e) => setTopHeight(Number(e.target.value))}
                   className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-cyan-500"

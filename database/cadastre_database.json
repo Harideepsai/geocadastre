@@ -1,6 +1,231 @@
 {
   "buildings": [
     {
+      "id": "BLD-7524",
+      "building_id": "B579",
+      "name": "AU Hostels",
+      "building_name": "AU Hostels",
+      "application_number": "APP-2026-TS-SYSY7062B-267",
+      "survey_number": "SY-706/2B",
+      "stored_3d_file_name": "SY-706_2B_extruded.glb",
+      "stored_3d_file_path": "database://building3DFiles/3DF-B579-my9qqzcm",
+      "stored_3d_file_size": 1996,
+      "address": "Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "latitude": 17.424674510645122,
+      "longitude": 78.65013956377659,
+      "plot_area": 650,
+      "total_floors": 4,
+      "number_of_floors": 4,
+      "total_height": 12,
+      "total_building_height": 12,
+      "model_url": "/api/buildings/B579/3d-file",
+      "model_type": "uploaded_glb",
+      "sub_mesh_strategy": "envelope_sliced",
+      "state_code": "TS",
+      "district": "Medchal-Malkajgiri",
+      "mandal_or_taluk": "Malkajgiri",
+      "village_or_locality": "Hyderabad Urban Area",
+      "submitted_by": "usr-surveyor-01",
+      "submitted_by_name": "Er. Rajesh Varma",
+      "status": "registered",
+      "compliance_metrics": {
+        "max_permitted_height": 15,
+        "actual_height": 12,
+        "setback_margin_required": 3,
+        "setback_margin_actual": 3.5,
+        "fsi_permitted": 2.5,
+        "fsi_actual": 1.38,
+        "passed": true
+      },
+      "has_subsurface": true,
+      "basement_depth": 3,
+      "basement_levels": 1,
+      "gnss_metadata": {
+        "fix_type": "RTK_FIXED",
+        "horizontal_precision_meters": 0.012,
+        "vertical_precision_meters": 0.018,
+        "cors_station_id": "CORS-HYD-04 (SOI Malkajgiri Node)",
+        "geoid_model": "EGM2008 (Earth Gravitational Model 2008)",
+        "antenna_height_meters": 1.8,
+        "pdop": 1.4,
+        "survey_timestamp": "2026-12-30T06:15:26.744Z"
+      },
+      "terrain_elevation": {
+        "dsm_amsl_meters": 527.2,
+        "dem_amsl_meters": 512.4,
+        "ndsm_building_height_meters": 12,
+        "vertical_datum": "EGM2008"
+      },
+      "footprint_polygon": [
+        {
+          "x": -8,
+          "y": 7
+        },
+        {
+          "x": -2.56,
+          "y": 7
+        },
+        {
+          "x": -2.56,
+          "y": 4.550000000000001
+        },
+        {
+          "x": 2.56,
+          "y": 4.550000000000001
+        },
+        {
+          "x": 2.56,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": -7
+        },
+        {
+          "x": 2.56,
+          "y": -7
+        },
+        {
+          "x": 2.56,
+          "y": -4.550000000000001
+        },
+        {
+          "x": -2.56,
+          "y": -4.550000000000001
+        },
+        {
+          "x": -2.56,
+          "y": -7
+        },
+        {
+          "x": -8,
+          "y": -7
+        }
+      ],
+      "courtyard_holes": [
+        [
+          {
+            "x": -1.12,
+            "y": -0.84
+          },
+          {
+            "x": 1.12,
+            "y": -0.84
+          },
+          {
+            "x": 1.12,
+            "y": 0.84
+          },
+          {
+            "x": -1.12,
+            "y": 0.84
+          }
+        ]
+      ],
+      "shape_archetype": "h_shape",
+      "wing_polygons": [
+        {
+          "wing_id": "WING-NW",
+          "name": "North-West Apartment Block",
+          "polygon": [
+            {
+              "x": -8,
+              "y": 7
+            },
+            {
+              "x": -2.56,
+              "y": 7
+            },
+            {
+              "x": -2.56,
+              "y": 0
+            },
+            {
+              "x": -8,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "wing_id": "WING-NE",
+          "name": "North-East Apartment Block",
+          "polygon": [
+            {
+              "x": 2.56,
+              "y": 7
+            },
+            {
+              "x": 8,
+              "y": 7
+            },
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 2.56,
+              "y": 0
+            }
+          ]
+        },
+        {
+          "wing_id": "WING-SE",
+          "name": "South-East Apartment Block",
+          "polygon": [
+            {
+              "x": 2.56,
+              "y": 0
+            },
+            {
+              "x": 8,
+              "y": 0
+            },
+            {
+              "x": 8,
+              "y": -7
+            },
+            {
+              "x": 2.56,
+              "y": -7
+            }
+          ]
+        },
+        {
+          "wing_id": "WING-SW",
+          "name": "South-West Apartment Block",
+          "polygon": [
+            {
+              "x": -8,
+              "y": 0
+            },
+            {
+              "x": -2.56,
+              "y": 0
+            },
+            {
+              "x": -2.56,
+              "y": -7
+            },
+            {
+              "x": -8,
+              "y": -7
+            }
+          ]
+        }
+      ],
+      "created_at": "2026-12-30T06:15:28.713Z",
+      "has_database_3d_file": true,
+      "stored_3d_file_id": "3DF-B579-my9qqzcm",
+      "verified_by": "K. S. Narayana, IAS (ULB)",
+      "verified_at": "2026-12-30T06:17:14.510Z",
+      "rejection_remarks": null,
+      "deed_reference": "DOC-2026-TEL-B579-4899"
+    },
+    {
       "id": "bld-001",
       "building_id": "B001",
       "survey_number": "3127",
@@ -111,6 +336,59 @@
       "top_height": 12,
       "floor_name": "3rd Floor (Level 3)",
       "created_at": "2026-01-15T09:05:00.000Z"
+    },
+    {
+      "id": "FLR-B579-B01",
+      "floor_id": "B579-B01",
+      "building_id": "B579",
+      "floor_number": -1,
+      "bottom_height": -3,
+      "top_height": 0,
+      "floor_name": "Basement B1 (Subterranean Parking & Utilities)",
+      "is_subsurface": true,
+      "bottom_depth": 3,
+      "top_depth": 0,
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "FLR-B579-F00-my9qqv9l",
+      "floor_id": "FLR-B579-F00-my9qqv9l",
+      "building_id": "B579",
+      "floor_number": 0,
+      "bottom_height": 0,
+      "top_height": 3,
+      "floor_name": "Ground / Stilt Level",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "FLR-B579-F01-my9qqv9l",
+      "floor_id": "FLR-B579-F01-my9qqv9l",
+      "building_id": "B579",
+      "floor_number": 1,
+      "bottom_height": 3,
+      "top_height": 6,
+      "floor_name": "Floor 1",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "FLR-B579-F02-my9qqv9l",
+      "floor_id": "FLR-B579-F02-my9qqv9l",
+      "building_id": "B579",
+      "floor_number": 2,
+      "bottom_height": 6,
+      "top_height": 9,
+      "floor_name": "Floor 2",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "FLR-B579-F03-my9qqv9l",
+      "floor_id": "FLR-B579-F03-my9qqv9l",
+      "building_id": "B579",
+      "floor_number": 3,
+      "bottom_height": 9,
+      "top_height": 12,
+      "floor_name": "Floor 3",
+      "created_at": "2026-12-30T06:15:28.713Z"
     }
   ],
   "owners": [
@@ -169,6 +447,70 @@
       "contact_info": "suresh.reddy@malkajgiri.in",
       "id_proof_type": "Aadhaar / PAN Card (Verified)",
       "created_at": "2026-01-15T09:10:00.000Z"
+    },
+    {
+      "id": "OWN-B579-0-1-my9qqv9l",
+      "owner_id": "OWN-B579-0-1-my9qqv9l",
+      "owner_name": "Dr. K. Srinivas Rao",
+      "contact_info": "+91 98490 82300",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "OWN-B579-0-2-my9qqv9l",
+      "owner_id": "OWN-B579-0-2-my9qqv9l",
+      "owner_name": "Smt. Anita Sharma",
+      "contact_info": "+91 98490 85712",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "OWN-B579-1-1-my9qqv9l",
+      "owner_id": "OWN-B579-1-1-my9qqv9l",
+      "owner_name": "Sri V. Anand Kumar",
+      "contact_info": "+91 98490 58481",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWN-B579-1-2-my9qqv9l",
+      "owner_id": "OWN-B579-1-2-my9qqv9l",
+      "owner_name": "Sri P. Venkatesh",
+      "contact_info": "+91 98490 55050",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWN-B579-2-1-my9qqv9l",
+      "owner_id": "OWN-B579-2-1-my9qqv9l",
+      "owner_name": "Smt. Lakshmi Narayana",
+      "contact_info": "+91 98490 19968",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWN-B579-2-2-my9qqv9l",
+      "owner_id": "OWN-B579-2-2-my9qqv9l",
+      "owner_name": "Sri M. Ramesh & Smt. M. Sunita",
+      "contact_info": "+91 98490 27475",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWN-B579-3-1-my9qqv9l",
+      "owner_id": "OWN-B579-3-1-my9qqv9l",
+      "owner_name": "Dr. K. Srinivas Rao",
+      "contact_info": "+91 98490 51829",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWN-B579-3-2-my9qqv9l",
+      "owner_id": "OWN-B579-3-2-my9qqv9l",
+      "owner_name": "Smt. Anita Sharma",
+      "contact_info": "+91 98490 15251",
+      "id_proof_type": "Aadhaar / Digital Land Registry Card",
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "propertyUnits": [
@@ -270,6 +612,94 @@
       "property_type": "Residential Apartment (3BHK Penthouse)",
       "property_record_ref": "DOC-2024-TEL-3127-302",
       "created_at": "2026-01-15T09:15:00.000Z"
+    },
+    {
+      "id": "UNIT-B579-0-1-my9qqv9l",
+      "property_id": "PROP-B579-F0-U1-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F00-my9qqv9l",
+      "flat_number": "Unit G01",
+      "area": 101,
+      "property_type": "Ground Floor Facility / Parking",
+      "property_record_ref": "DOC-2026-TEL-69570",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "UNIT-B579-0-2-my9qqv9l",
+      "property_id": "PROP-B579-F0-U2-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F00-my9qqv9l",
+      "flat_number": "Unit G02",
+      "area": 101,
+      "property_type": "Ground Floor Facility / Parking",
+      "property_record_ref": "DOC-2026-TEL-17187",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "UNIT-B579-1-1-my9qqv9l",
+      "property_id": "PROP-B579-F1-U1-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F01-my9qqv9l",
+      "flat_number": "Flat 101",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-39185",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "UNIT-B579-1-2-my9qqv9l",
+      "property_id": "PROP-B579-F1-U2-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F01-my9qqv9l",
+      "flat_number": "Flat 102",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-84397",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "UNIT-B579-2-1-my9qqv9l",
+      "property_id": "PROP-B579-F2-U1-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F02-my9qqv9l",
+      "flat_number": "Flat 201",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-23329",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "UNIT-B579-2-2-my9qqv9l",
+      "property_id": "PROP-B579-F2-U2-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F02-my9qqv9l",
+      "flat_number": "Flat 202",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-44820",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "UNIT-B579-3-1-my9qqv9l",
+      "property_id": "PROP-B579-F3-U1-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F03-my9qqv9l",
+      "flat_number": "Flat 301",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-77821",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "UNIT-B579-3-2-my9qqv9l",
+      "property_id": "PROP-B579-F3-U2-my9qqv9l",
+      "building_id": "B579",
+      "floor_id": "FLR-B579-F03-my9qqv9l",
+      "flat_number": "Flat 302",
+      "area": 101,
+      "property_type": "Residential Apartment",
+      "property_record_ref": "DOC-2026-TEL-40093",
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "ownerships": [
@@ -353,6 +783,78 @@
       "ownership_share": 100,
       "ownership_type": "Sole Owner",
       "created_at": "2026-01-15T09:20:00.000Z"
+    },
+    {
+      "id": "OWNP-B579-0-1-my9qqv9l",
+      "ownership_id": "OWNP-B579-0-1-my9qqv9l",
+      "property_id": "UNIT-B579-0-1-my9qqv9l",
+      "owner_id": "OWN-B579-0-1-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "OWNP-B579-0-2-my9qqv9l",
+      "ownership_id": "OWNP-B579-0-2-my9qqv9l",
+      "property_id": "UNIT-B579-0-2-my9qqv9l",
+      "owner_id": "OWN-B579-0-2-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "OWNP-B579-1-1-my9qqv9l",
+      "ownership_id": "OWNP-B579-1-1-my9qqv9l",
+      "property_id": "UNIT-B579-1-1-my9qqv9l",
+      "owner_id": "OWN-B579-1-1-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWNP-B579-1-2-my9qqv9l",
+      "ownership_id": "OWNP-B579-1-2-my9qqv9l",
+      "property_id": "UNIT-B579-1-2-my9qqv9l",
+      "owner_id": "OWN-B579-1-2-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWNP-B579-2-1-my9qqv9l",
+      "ownership_id": "OWNP-B579-2-1-my9qqv9l",
+      "property_id": "UNIT-B579-2-1-my9qqv9l",
+      "owner_id": "OWN-B579-2-1-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWNP-B579-2-2-my9qqv9l",
+      "ownership_id": "OWNP-B579-2-2-my9qqv9l",
+      "property_id": "UNIT-B579-2-2-my9qqv9l",
+      "owner_id": "OWN-B579-2-2-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWNP-B579-3-1-my9qqv9l",
+      "ownership_id": "OWNP-B579-3-1-my9qqv9l",
+      "property_id": "UNIT-B579-3-1-my9qqv9l",
+      "owner_id": "OWN-B579-3-1-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "OWNP-B579-3-2-my9qqv9l",
+      "ownership_id": "OWNP-B579-3-2-my9qqv9l",
+      "property_id": "UNIT-B579-3-2-my9qqv9l",
+      "owner_id": "OWN-B579-3-2-my9qqv9l",
+      "ownership_share": 100,
+      "ownership_type": "Sole Owner",
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "propertyRecords": [
@@ -475,6 +977,126 @@
       "sub_registrar_office": "SRO Malkajgiri, Medchal-Malkajgiri District",
       "market_value": 9300000,
       "created_at": "2026-01-15T09:25:00.000Z"
+    },
+    {
+      "id": "REC-B579-0-1-my9qqv9l",
+      "record_id": "REC-B579-0-1-my9qqv9l",
+      "property_id": "UNIT-B579-0-1-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-26837",
+      "property_type": "Commercial / Utility",
+      "area": 101,
+      "address": "Unit G01, Floor 0, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 5000000,
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "REC-B579-0-2-my9qqv9l",
+      "record_id": "REC-B579-0-2-my9qqv9l",
+      "property_id": "UNIT-B579-0-2-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-34793",
+      "property_type": "Commercial / Utility",
+      "area": 101,
+      "address": "Unit G02, Floor 0, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 5000000,
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "REC-B579-1-1-my9qqv9l",
+      "record_id": "REC-B579-1-1-my9qqv9l",
+      "property_id": "UNIT-B579-1-1-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-49942",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 101, Floor 1, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 5500000,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "REC-B579-1-2-my9qqv9l",
+      "record_id": "REC-B579-1-2-my9qqv9l",
+      "property_id": "UNIT-B579-1-2-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-97037",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 102, Floor 1, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 5500000,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "REC-B579-2-1-my9qqv9l",
+      "record_id": "REC-B579-2-1-my9qqv9l",
+      "property_id": "UNIT-B579-2-1-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-25359",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 201, Floor 2, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 6000000,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "REC-B579-2-2-my9qqv9l",
+      "record_id": "REC-B579-2-2-my9qqv9l",
+      "property_id": "UNIT-B579-2-2-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-23303",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 202, Floor 2, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 6000000,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "REC-B579-3-1-my9qqv9l",
+      "record_id": "REC-B579-3-1-my9qqv9l",
+      "property_id": "UNIT-B579-3-1-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-60167",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 301, Floor 3, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 6500000,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "REC-B579-3-2-my9qqv9l",
+      "record_id": "REC-B579-3-2-my9qqv9l",
+      "property_id": "UNIT-B579-3-2-my9qqv9l",
+      "source_reference": "IGRS / Authorized Property Record",
+      "survey_number": "SY-706/2B",
+      "document_reference": "DOC-2026-TEL-97071",
+      "property_type": "Residential Apartment",
+      "area": 101,
+      "address": "Flat 302, Floor 3, Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "registration_date": "2026-12-30",
+      "sub_registrar_office": "Sub-Registrar Office, Madhapur, Rangareddy",
+      "market_value": 6500000,
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "locations": [
@@ -490,6 +1112,18 @@
       "pincode": "500047",
       "geocoding_source": "Survey of India / Cadastral Geo-Reference",
       "created_at": "2026-01-15T09:30:00.000Z"
+    },
+    {
+      "id": "LOC-BLD-7524-my9qqv9m",
+      "location_id": "LOC-BLD-7524-my9qqv9m",
+      "building_id": "B579",
+      "latitude": 17.424674510645122,
+      "longitude": 78.65013956377659,
+      "address": "Plot at 17.42467° N, 78.65014° E, Hyderabad",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "pincode": "500081",
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "verticalGeometries": [
@@ -609,6 +1243,110 @@
       "x_offset": 3.6,
       "y_offset": 0,
       "created_at": "2026-01-15T09:35:00.000Z"
+    },
+    {
+      "id": "GEOM-B579-0-1-my9qqv9l",
+      "geometry_id": "GEOM-B579-0-1-my9qqv9l",
+      "property_id": "UNIT-B579-0-1-my9qqv9l",
+      "bottom_height": 0,
+      "top_height": 3,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": -3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "GEOM-B579-0-2-my9qqv9l",
+      "geometry_id": "GEOM-B579-0-2-my9qqv9l",
+      "property_id": "UNIT-B579-0-2-my9qqv9l",
+      "bottom_height": 0,
+      "top_height": 3,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": 3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.713Z"
+    },
+    {
+      "id": "GEOM-B579-1-1-my9qqv9l",
+      "geometry_id": "GEOM-B579-1-1-my9qqv9l",
+      "property_id": "UNIT-B579-1-1-my9qqv9l",
+      "bottom_height": 3,
+      "top_height": 6,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": -3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "GEOM-B579-1-2-my9qqv9l",
+      "geometry_id": "GEOM-B579-1-2-my9qqv9l",
+      "property_id": "UNIT-B579-1-2-my9qqv9l",
+      "bottom_height": 3,
+      "top_height": 6,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": 3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "GEOM-B579-2-1-my9qqv9l",
+      "geometry_id": "GEOM-B579-2-1-my9qqv9l",
+      "property_id": "UNIT-B579-2-1-my9qqv9l",
+      "bottom_height": 6,
+      "top_height": 9,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": -3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "GEOM-B579-2-2-my9qqv9l",
+      "geometry_id": "GEOM-B579-2-2-my9qqv9l",
+      "property_id": "UNIT-B579-2-2-my9qqv9l",
+      "bottom_height": 6,
+      "top_height": 9,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": 3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "GEOM-B579-3-1-my9qqv9l",
+      "geometry_id": "GEOM-B579-3-1-my9qqv9l",
+      "property_id": "UNIT-B579-3-1-my9qqv9l",
+      "bottom_height": 9,
+      "top_height": 12,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": -3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
+    },
+    {
+      "id": "GEOM-B579-3-2-my9qqv9l",
+      "geometry_id": "GEOM-B579-3-2-my9qqv9l",
+      "property_id": "UNIT-B579-3-2-my9qqv9l",
+      "bottom_height": 9,
+      "top_height": 12,
+      "width": 7.2,
+      "length": 13.299999999999999,
+      "height": 3,
+      "x_offset": 3.8,
+      "y_offset": 0,
+      "created_at": "2026-12-30T06:15:28.714Z"
     }
   ],
   "prototype3DPropertyIds": [
@@ -737,6 +1475,70 @@
       "z_datum": "Z+09.0M_EGM08",
       "generated_at": "2026-01-15T09:40:00.000Z",
       "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-0-1-my9qqv9l",
+      "property_id": "UNIT-B579-0-1-my9qqv9l",
+      "generated_identifier": "78650141742467-SURF-G-U01-Z+0.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.713Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-0-2-my9qqv9l",
+      "property_id": "UNIT-B579-0-2-my9qqv9l",
+      "generated_identifier": "78650141742467-SURF-G-U02-Z+0.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.713Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-1-1-my9qqv9l",
+      "property_id": "UNIT-B579-1-1-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F01-U101-Z+3.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-1-2-my9qqv9l",
+      "property_id": "UNIT-B579-1-2-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F01-U102-Z+3.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-2-1-my9qqv9l",
+      "property_id": "UNIT-B579-2-1-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F02-U201-Z+6.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-2-2-my9qqv9l",
+      "property_id": "UNIT-B579-2-2-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F02-U202-Z+6.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-3-1-my9qqv9l",
+      "property_id": "UNIT-B579-3-1-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F03-U301-Z+9.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
+    },
+    {
+      "id": "P3D-B579-3-2-my9qqv9l",
+      "property_id": "UNIT-B579-3-2-my9qqv9l",
+      "generated_identifier": "78650141742467-AIR-F03-U302-Z+9.0M_EGM08",
+      "format_pattern": "{STATE}-{BUILDING}-{FLOOR}-{UNIT}",
+      "generated_at": "2026-12-30T06:15:28.714Z",
+      "status": "PROTOTYPE_ACTIVE"
     }
   ],
   "undergroundAssets": [
@@ -850,6 +1652,28 @@
     }
   ],
   "building3DFiles": [
+    {
+      "id": "3DF-B579-my9qqzcm",
+      "building_id": "B579",
+      "survey_number": "SY-706/2B",
+      "application_number": "APP-2026-TS-SYSY7062B-267",
+      "file_name": "SY-706_2B_extruded.glb",
+      "mime_type": "model/gltf-binary",
+      "file_size_bytes": 1996,
+      "data_base64": "Z2xURgIAAADMBwAAKAUAAEpTT057ImFzc2V0Ijp7InZlcnNpb24iOiIyLjAiLCJnZW5lcmF0b3IiOiJTSUgyNjAxMS1OYXRpb25hbC0zRC1DYWRhc3RyZS1FbmdpbmUiLCJjb3B5cmlnaHQiOiJTdXJ2ZXkgb2YgSW5kaWEgLyBUZWxhbmdhbmEgQ2FkYXN0cmFsIERpcmVjdG9yYXRlIn0sInNjZW5lIjowLCJzY2VuZXMiOlt7Im5vZGVzIjpbMF19XSwibm9kZXMiOlt7Im5hbWUiOiJCdWlsZGluZ19CNTc5X1N1cnZleV9TWV83MDZfMkIiLCJtZXNoIjowLCJleHRyYXMiOnsic3VydmV5X251bWJlciI6IlNZLTcwNi8yQiIsImJ1aWxkaW5nX2lkIjoiQjU3OSIsInRvdGFsX2Zsb29ycyI6NCwidG90YWxfaGVpZ2h0X21ldGVycyI6MTIsImNhZGFzdHJhbF90eXBlIjoiVm9sdW1ldHJpYyBDYWRhc3RyZSAzRCBFbnZlbG9wZSAoTE9EMikifX1dLCJtZXNoZXMiOlt7Im5hbWUiOiJCNTc5XzNEX0NhZGFzdHJhbF9FbnZlbG9wZSIsInByaW1pdGl2ZXMiOlt7ImF0dHJpYnV0ZXMiOnsiUE9TSVRJT04iOjAsIk5PUk1BTCI6MX0sImluZGljZXMiOjIsIm1hdGVyaWFsIjowfV19XSwibWF0ZXJpYWxzIjpbeyJuYW1lIjoiR292ZXJubWVudENhZGFzdHJlR2xhc3MiLCJwYnJNZXRhbGxpY1JvdWdobmVzcyI6eyJiYXNlQ29sb3JGYWN0b3IiOlswLjg1LDAuOSwwLjk1LDAuMV0sIm1ldGFsbGljRmFjdG9yIjowLjEsInJvdWdobmVzc0ZhY3RvciI6MC4zfSwiZG91YmxlU2lkZWQiOnRydWUsImFscGhhTW9kZSI6IkJMRU5EIn1dLCJhY2Nlc3NvcnMiOlt7ImJ1ZmZlclZpZXciOjAsImJ5dGVPZmZzZXQiOjAsImNvbXBvbmVudFR5cGUiOjUxMjYsImNvdW50IjoyNCwidHlwZSI6IlZFQzMiLCJtYXgiOls5Ljg3NDIwODgyOTA2NTc0OSwxMiw3XSwibWluIjpbLTkuODc0MjA4ODI5MDY1NzQ5LDAsLTddfSx7ImJ1ZmZlclZpZXciOjEsImJ5dGVPZmZzZXQiOjAsImNvbXBvbmVudFR5cGUiOjUxMjYsImNvdW50IjoyNCwidHlwZSI6IlZFQzMiLCJtYXgiOlsxLDEsMV0sIm1pbiI6Wy0xLC0xLC0xXX0seyJidWZmZXJWaWV3IjoyLCJieXRlT2Zmc2V0IjowLCJjb21wb25lbnRUeXBlIjo1MTIzLCJjb3VudCI6MzYsInR5cGUiOiJTQ0FMQVIiLCJtYXgiOlsyM10sIm1pbiI6WzBdfV0sImJ1ZmZlclZpZXdzIjpbeyJidWZmZXIiOjAsImJ5dGVPZmZzZXQiOjAsImJ5dGVMZW5ndGgiOjI4OCwidGFyZ2V0IjozNDk2Mn0seyJidWZmZXIiOjAsImJ5dGVPZmZzZXQiOjI4OCwiYnl0ZUxlbmd0aCI6Mjg4LCJ0YXJnZXQiOjM0OTYyfSx7ImJ1ZmZlciI6MCwiYnl0ZU9mZnNldCI6NTc2LCJieXRlTGVuZ3RoIjo3MiwidGFyZ2V0IjozNDk2M31dLCJidWZmZXJzIjpbeyJieXRlTGVuZ3RoIjo2NDh9XX0gICCIAgAAQklOAML8HcEAAAAAAADgQML8HUEAAAAAAADgQML8HUEAAEBBAADgQML8HcEAAEBBAADgQML8HcEAAAAAAADgwML8HcEAAEBBAADgwML8HUEAAEBBAADgwML8HUEAAAAAAADgwML8HcEAAEBBAADgwML8HcEAAEBBAADgQML8HUEAAEBBAADgQML8HUEAAEBBAADgwML8HcEAAAAAAADgwML8HUEAAAAAAADgwML8HUEAAAAAAADgQML8HcEAAAAAAADgQML8HUEAAAAAAADgwML8HUEAAEBBAADgwML8HUEAAEBBAADgQML8HUEAAAAAAADgQML8HcEAAAAAAADgwML8HcEAAAAAAADgQML8HcEAAEBBAADgQML8HcEAAEBBAADgwAAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAAAAAACAvwAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAAAAAAIC/AAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgD8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAAQACAAAAAgADAAQABQAGAAQABgAHAAgACQAKAAgACgALAAwADQAOAAwADgAPABAAEQASABAAEgATABQAFQAWABQAFgAXAA==",
+      "checksum_sha256": "11a0375ed80069c95e45347bf6d50cd6fc1f112b94cd0ba6b0291cbd237ee79f",
+      "model_format": "glb",
+      "lod_level": "LOD2",
+      "created_at": "2026-12-30T06:15:28.713Z",
+      "updated_at": "2026-12-30T06:15:28.713Z",
+      "stored_by": "Er. Rajesh Varma",
+      "description": "Official 3D Cadastral Volumetric Model for Survey No. SY-706/2B",
+      "metadata": {
+        "total_floors": 4,
+        "total_height_meters": 12,
+        "plot_area_sqm": 650
+      }
+    },
     {
       "id": "3DF-B001-3127",
       "building_id": "B001",

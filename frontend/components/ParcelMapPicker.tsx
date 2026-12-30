@@ -154,7 +154,7 @@ export const ParcelMapPicker: React.FC<ParcelMapPickerProps> = ({
         return 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
       case 'streets':
       default:
-        return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+        return '/api/tiles/carto/voyager/{z}/{x}/{y}{r}.png';
     }
   };
 

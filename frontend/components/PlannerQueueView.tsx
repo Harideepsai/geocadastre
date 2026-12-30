@@ -545,7 +545,18 @@ export const PlannerQueueView: React.FC<PlannerQueueViewProps> = ({
                 </div>
 
                 {/* Action Buttons for Town Planner */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {onSelectBuildingForMap && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectBuildingForMap(selectedBuilding)}
+                      className="px-3 py-1.5 rounded bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                    >
+                      <Compass className="w-3.5 h-3.5 text-[#1e3a8a]" />
+                      <span>Map View</span>
+                    </button>
+                  )}
+
                   {(selectedBuilding.status === 'draft' || !selectedBuilding.status) && (
                     <>
                       {isPlanner ? (
@@ -720,7 +731,8 @@ export const PlannerQueueView: React.FC<PlannerQueueViewProps> = ({
                 {/* Clash Table Breakdown */}
                 {clashReport?.clashes && clashReport.clashes.length > 0 && (
                   <div className="border border-rose-200 rounded-md overflow-hidden bg-white text-xs">
-                    <table className="w-full text-left border-collapse">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
                       <thead className="bg-rose-50/70 border-b border-rose-200 text-[10px] font-mono text-rose-900 uppercase">
                         <tr>
                           <th className="p-2">Utility Asset</th>
@@ -769,6 +781,7 @@ export const PlannerQueueView: React.FC<PlannerQueueViewProps> = ({
                         })}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 )}
               </div>

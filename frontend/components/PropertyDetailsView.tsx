@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Building, Floor, EnrichedProperty } from '../lib/types';
 import {
   List,
@@ -128,6 +128,17 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
   const [width, setWidth] = useState(8.0);
   const [length, setLength] = useState(10.0);
 
+  // Sync default floorId when switching buildings
+  useEffect(() => {
+    if (buildingFloors.length > 0) {
+      setFloorId((prev) =>
+        buildingFloors.some((fl) => fl.floor_id === prev) ? prev : buildingFloors[0].floor_id
+      );
+    } else {
+      setFloorId('B001-F01');
+    }
+  }, [currentBuilding?.building_id, buildingFloors]);
+
   // Handle Search for Building via Coordinates, Survey Number, or Google Maps URL
   const handleBuildingLookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,7 +192,7 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
       setCurrentPage(1);
       setSearchFeedback({
         type: 'success',
-        message: `Found Survey Record: ${matchedBySurvey.building_name || `Building ${matchedBySurvey.building_id}`} &bull; Survey No. ${matchedBySurvey.survey_number} &bull; Locality: ${matchedBySurvey.address}`,
+        message: `Found Survey Record: ${matchedBySurvey.building_name || `Building ${matchedBySurvey.building_id}`} • Survey No. ${matchedBySurvey.survey_number} • Locality: ${matchedBySurvey.address}`,
       });
       return;
     }
@@ -201,7 +212,7 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
       setCurrentPage(1);
       setSearchFeedback({
         type: 'success',
-        message: `Selected: ${matchedByMeta.building_name || `Building ${matchedByMeta.building_id}`} (ID: ${matchedByMeta.building_id}) &bull; Survey No. ${matchedByMeta.survey_number}`,
+        message: `Selected: ${matchedByMeta.building_name || `Building ${matchedByMeta.building_id}`} (ID: ${matchedByMeta.building_id}) • Survey No. ${matchedByMeta.survey_number}`,
       });
       return;
     }
@@ -443,7 +454,7 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
                   setCurrentPage(1);
                   setSearchFeedback({
                     type: 'info',
-                    message: `Switched to ${bName || `Building ${bld.building_id}`} &bull; Survey No. ${bld.survey_number} (${unitCount} registered units)`,
+                    message: `Switched to ${bName || `Building ${bld.building_id}`} • Survey No. ${bld.survey_number} (${unitCount} registered units)`,
                   });
                 }}
                 className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-colors cursor-pointer flex items-center gap-1.5 border shadow-2xs ${
@@ -776,8 +787,8 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0 max-w-full">
+            <div className="relative w-full sm:w-auto min-w-0">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
               <input
                 type="text"
@@ -787,19 +798,19 @@ export const PropertyDetailsView: React.FC<PropertyDetailsViewProps> = ({
                   setUnitSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-8 pr-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] w-48 sm:w-56"
+                className="pl-8 pr-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] w-full sm:w-56"
               />
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-600 font-medium text-[11px] font-mono">Floor:</span>
+            <div className="flex items-center gap-1.5 w-full sm:w-auto min-w-0 max-w-full">
+              <span className="text-slate-600 font-medium text-[11px] font-mono shrink-0">Floor:</span>
               <select
                 value={floorFilter}
                 onChange={(e) => {
                   setFloorFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] cursor-pointer"
+                className="w-full sm:w-auto max-w-full min-w-0 truncate px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs focus:outline-none focus:border-[#1e3a8a] cursor-pointer"
               >
                 <option value="ALL">All Levels</option>
                 {buildingFloors.length > 0 ? (

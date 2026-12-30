@@ -96,6 +96,40 @@ export function createSafeWebGLRenderer(
 }
 
 /**
+ * Recursively disposes all geometries, materials, and attached textures within a Three.js Object3D subtree.
+ */
+export function disposeThreeObject(root: THREE.Object3D | null | undefined): void {
+  if (!root) return;
+
+  const disposeMaterial = (material: THREE.Material) => {
+    const matRecord = material as unknown as Record<string, unknown>;
+    for (const value of Object.values(matRecord)) {
+      if (value && typeof (value as THREE.Texture).isTexture === 'boolean' && (value as THREE.Texture).isTexture) {
+        (value as THREE.Texture).dispose();
+      }
+    }
+    material.dispose();
+  };
+
+  root.traverse((obj) => {
+    const meshLike = obj as unknown as {
+      geometry?: THREE.BufferGeometry;
+      material?: THREE.Material | THREE.Material[];
+    };
+    if (meshLike.geometry && typeof meshLike.geometry.dispose === 'function') {
+      meshLike.geometry.dispose();
+    }
+    if (meshLike.material) {
+      if (Array.isArray(meshLike.material)) {
+        meshLike.material.forEach(disposeMaterial);
+      } else {
+        disposeMaterial(meshLike.material);
+      }
+    }
+  });
+}
+
+/**
  * Safely disposes a WebGLRenderer, releases all GPU buffers, and forces context loss
  * to prevent browser WebGL context exhaustion (which triggers "Web page caused context loss and was blocked").
  */

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { ParsedPointCloud } from '../lib/utils/pointCloudParser';
 import { Layers, Maximize2, RotateCcw, Palette } from 'lucide-react';
+import { createSafeWebGLRenderer, disposeSafeWebGLRenderer, disposeThreeObject } from '../lib/utils/webglUtils';
 
 interface PointCloudPreviewCanvasProps {
   pointCloud: ParsedPointCloud | null;
@@ -18,10 +19,18 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const pointsMeshRef = useRef<THREE.Points | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const requestRenderRef = useRef<() => void>(() => {});
 
   const [colorMode, setColorMode] = useState<'elevation' | 'classification'>('elevation');
   const [pointSize, setPointSize] = useState<number>(0.2);
   const [isRotating, setIsRotating] = useState(true);
+  const isRotatingRef = useRef(true);
+  useEffect(() => {
+    isRotatingRef.current = isRotating;
+    if (isRotating) {
+      requestRenderRef.current();
+    }
+  }, [isRotating]);
 
   // Mouse interaction state
   const isDraggingRef = useRef(false);
@@ -30,8 +39,9 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const width = containerRef.current.clientWidth || 400;
-    const height = containerRef.current.clientHeight || 200;
+    const container = containerRef.current;
+    const width = container.clientWidth || 400;
+    const height = container.clientHeight || 200;
 
     // 1. Scene & Camera
     const scene = new THREE.Scene();
@@ -41,13 +51,28 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 500);
     cameraRef.current = camera;
 
-    // 2. Renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // 2. Safe Renderer
+    const { renderer } = createSafeWebGLRenderer({ antialias: true, alpha: true });
+    if (!renderer) return;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     rendererRef.current = renderer;
 
-    containerRef.current.replaceChildren(renderer.domElement);
+    container.replaceChildren(renderer.domElement);
+
+    const canvas = renderer.domElement;
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+    };
+    const handleContextRestored = () => {
+      scheduleRender();
+    };
+    canvas.addEventListener('webglcontextlost', handleContextLost, false);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
 
     // 3. Grid Helper
     const grid = new THREE.GridHelper(40, 20, 0x38bdf8, 0x1e293b);
@@ -64,32 +89,51 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
     };
     updateCamera();
 
-    // 5. Render Loop
+    // 5. Render Loop (coalesced; continues only while auto-rotating)
+    const scheduleRender = () => {
+      if (animationFrameRef.current !== null) return;
+      animationFrameRef.current = requestAnimationFrame(animate);
+    };
     const animate = () => {
-      if (isRotating && !isDraggingRef.current) {
+      animationFrameRef.current = null;
+      if (isRotatingRef.current && !isDraggingRef.current) {
         sphericalRef.current.theta += 0.005;
         updateCamera();
       }
       renderer.render(scene, camera);
-      animationFrameRef.current = requestAnimationFrame(animate);
+      if (isRotatingRef.current) {
+        scheduleRender();
+      }
     };
-    animate();
+    requestRenderRef.current = scheduleRender;
+    scheduleRender();
 
     const handleResize = () => {
       if (!containerRef.current || !rendererRef.current || !cameraRef.current) return;
       const w = containerRef.current.clientWidth;
       const h = containerRef.current.clientHeight;
-      cameraRef.current.aspect = w / h;
-      cameraRef.current.updateProjectionMatrix();
-      rendererRef.current.setSize(w, h);
+      if (w > 0 && h > 0) {
+        cameraRef.current.aspect = w / h;
+        cameraRef.current.updateProjectionMatrix();
+        rendererRef.current.setSize(w, h);
+        scheduleRender();
+      }
     };
 
     window.addEventListener('resize', handleResize);
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
-      renderer.dispose();
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      requestRenderRef.current = () => {};
+      disposeThreeObject(scene);
+      disposeSafeWebGLRenderer(renderer, container);
+      rendererRef.current = null;
     };
   }, []);
 
@@ -120,6 +164,7 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
     const mesh = new THREE.Points(geometry, material);
     sceneRef.current.add(mesh);
     pointsMeshRef.current = mesh;
+    requestRenderRef.current();
   }, [pointCloud, colorMode, pointSize]);
 
   // Mouse handlers for 3D rotation & zooming
@@ -142,6 +187,7 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
     cameraRef.current.position.y = radius * Math.cos(phi);
     cameraRef.current.position.z = radius * Math.sin(phi) * Math.cos(theta);
     cameraRef.current.lookAt(0, 5, 0);
+    requestRenderRef.current();
   };
 
   const handleMouseUp = () => {
@@ -156,6 +202,7 @@ export const PointCloudPreviewCanvas: React.FC<PointCloudPreviewCanvasProps> = (
     cameraRef.current.position.y = radius * Math.cos(phi);
     cameraRef.current.position.z = radius * Math.sin(phi) * Math.cos(theta);
     cameraRef.current.lookAt(0, 5, 0);
+    requestRenderRef.current();
   };
 
   return (

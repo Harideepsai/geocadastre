@@ -44,7 +44,7 @@ export function getSupabaseClient(): SupabaseClient | null {
   return clientInstance;
 }
 
-export const supabase = isSupabaseConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+export const supabase = getSupabaseClient();
 
 export const BUCKET_NAME = 'building-models';
 
